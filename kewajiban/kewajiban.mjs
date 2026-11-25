@@ -183,7 +183,10 @@ export function terapkanArahan(rutin, tb = bacaTambahan()) {
     for (let i = rutin.length - 1; i >= 0; i--) {
       const x = rutin[i];
       if (x.kode !== g.kode || SELESAI.includes(x.status)) continue;
+      // "periode" (YYYY-MM) membatasi arahan ke satu baris; "jatuhTempo" memindahkannya ke tanggal lain (boleh beda bulan).
+      if (g.periode && (x.due || '').slice(0, 7) !== g.periode) continue;
       if (g.hapus) { rutin.splice(i, 1); continue; }
+      if (g.jatuhTempo) { x.due = g.jatuhTempo; x.voucher = mundurHariKerja(x.due, 3); }
       if (g.tanggal && x.due) {
         const [y, m] = x.due.split('-').map(Number);
         x.due = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(g.tanggal, new Date(Date.UTC(y, m, 0)).getUTCDate())).padStart(2, '0')}`;
