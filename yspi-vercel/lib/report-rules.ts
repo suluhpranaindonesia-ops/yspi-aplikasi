@@ -8,6 +8,8 @@ const empty=(v:unknown)=>v===null||v===undefined||String(v).trim()==='';
 export const jejakRequiredKeys=['name'];
 // Foto kegiatan cerita tidak wajib (keputusan 2 Okt 2026); hasPhoto hanya berpengaruh pada jejak.
 export function missingFields(report:Record<string,unknown>,hasPhoto?:boolean){
+ // Jawaban trivia (jenis='trivia') tidak punya kolom wajib cerita; cukup isinya.
+ if(report.jenis==='trivia')return empty(report.activity)?['jawaban']:[];
  if(report.jenis!=='jejak')return requiredFields.filter(([k])=>empty(report[k])).map(([,label])=>label);
  const kurang:string[]=requiredFields.filter(([k])=>jejakRequiredKeys.includes(k)&&empty(report[k])).map(([,label])=>label);
  if(empty(report.activity)&&!hasPhoto)kurang.push('yang diminta di pertemuan terakhir, atau fotonya');
