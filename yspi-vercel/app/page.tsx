@@ -28,6 +28,8 @@ const isTrivia=(r?:{jenis?:string}|null)=>r?.jenis==='trivia';
 const triviaTexts=[['impact','Trivia yang dijawab'],['activity','Jawaban guru']] as const;
 // Bantuan YSPI ke guru dicatat di tabel yang sama, tetapi bukan cerita: hanya tampil di menu Keuangan.
 const isKeuangan=(r?:{id?:string}|null)=>!!r?.id?.startsWith('bantuan-guru-');
+// Kegiatan bersama YSPI (mis. Temu Kasih 30 Sep 2026) bukan cerita guru: sudah tampil di menu Kegiatan Temu Kasih.
+const isKegiatan=(r?:{id?:string}|null)=>!!r?.id?.startsWith('kegiatan-');
 const numbers=['sessions','students','funds_received','funds_used'];
 const blank=()=>Object.fromEntries([...fields,...texts].map(([k])=>[k,k==='date'?new Date().toISOString().slice(0,10):'']));
 const missing=(r:Report)=>missingFields(r as unknown as Record<string,unknown>,!!r.attachments?.length);
@@ -48,7 +50,7 @@ function Dashboard(){
  useEffect(()=>{if(!job?.id||['done','failed'].includes(job.status))return;const i=setInterval(async()=>{try{const d=await api('/api/jobs/'+job.id);setJob(d);if(d.status==='done'){load();if(d.kind==='analysis')setAnswer(d.result?.answer||'Tidak ada jawaban')}if(d.status==='failed')toast.error(d.error||'Pemrosesan gagal')}catch{}},3000);return()=>clearInterval(i)},[job?.id,job?.status]);
  const match=(r:Report)=>(period==='all'||new Date(r.date).getTime()>=Date.now()-Number(period)*86400000)&&[r.name,r.school,r.region,r.activity].join(' ').toLowerCase().includes(query.toLowerCase());
  const trivias=reports.filter(r=>isTrivia(r)&&(match(r)||String(r.impact||'').toLowerCase().includes(query.toLowerCase()))),triviaPending=trivias.filter(r=>r.status==='review');
- const filtered=reports.filter(r=>!isJejak(r)&&!isTrivia(r)&&!isKeuangan(r)&&match(r)),keuangan=reports.filter(r=>isKeuangan(r)&&match(r)),traces=reports.filter(r=>isJejak(r)&&match(r)),tracesPending=traces.filter(r=>r.status==='review');
+ const filtered=reports.filter(r=>!isJejak(r)&&!isTrivia(r)&&!isKeuangan(r)&&!isKegiatan(r)&&match(r)),keuangan=reports.filter(r=>isKeuangan(r)&&match(r)),traces=reports.filter(r=>isJejak(r)&&match(r)),tracesPending=traces.filter(r=>r.status==='review');
  const teachers=[...new Map(filtered.map(r=>[r.phone||r.name,r])).values()],pending=filtered.filter(r=>r.status==='review'),issues=filtered.filter(r=>r.challenge&&r.issue_status!=='resolved');
  const received=[...keuangan,...filtered].reduce((s,r)=>s+(r.funds_received||0),0),used=[...keuangan,...filtered].reduce((s,r)=>s+(r.funds_used||0),0);
  function startForm(r?:Report,jenis:'cerita'|'jejak'='cerita'){setFormJenis(r?(isJejak(r)?'jejak':'cerita'):jenis);setEditId(r?.id||null);setEditHasMedia(!!r?.attachments?.length);setForm(r?Object.fromEntries([...fields,...texts].map(([k])=>[k,String(r[k]??'')])):blank());setFiles([]);setSelected(null);setFormOpen(true)}
