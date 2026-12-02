@@ -48,6 +48,9 @@
     "pagi.kabar-obrolan": { "tingkat": "berat", "cocok": "Kamu membaca obrolan grup WhatsApp YSPI" },
     "pagi.pesan-akhir-pekan": { "tingkat": "berat", "cocok": "Tulis SELURUH pesan YSPI dalam bahasa Indonesia" },
     "pagi.cocok-topik-tracker": { "tingkat": "ringan", "cocok": "Kamu mencocokkan item follow-up YSPI ke daftar Topik" },
+    "voucher.salin-gambar": { "tingkat": "sedang", "model": "qwen3.5:9b", "cocok": "Salin SEMUA teks dan angka yang terlihat di gambar ini" },
+    "voucher.sarikan": { "tingkat": "berat", "cocok": "Kamu PEMBACA untuk pencatatan payment voucher" },
+    "voucher.prana": { "tingkat": "berat", "cocok": "Kamu PRANA, penjelas keuangan" },
     "kirim-whatsapp": { "tingkat": "ringan", "cocok": "Kamu sudah menulis pesan YSPI di bawah ini" }
   },
   "bawaan": "sedang"
