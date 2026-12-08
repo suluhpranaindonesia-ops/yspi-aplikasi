@@ -48,13 +48,13 @@ button:disabled{opacity:.6;cursor:wait}
 <body>
 <header>
   <div class="baris">
-    <h1>Audit Management Checker — YSPI</h1>
+    <h1>Audit Management Checker YSPI</h1>
     <button id="ulang" class="utama">Audit ulang sekarang</button>
-    <button id="semua" class="perbaiki" hidden>🔧 Perbaiki semua</button>
+    <button id="semua" class="perbaiki" hidden>Perbaiki semua</button>
     <button onclick="print()">Cetak</button>
     <span class="redup" id="info">Memuat…</span>
   </div>
-  <div class="redup" style="margin-top:4px">Diperiksa agent secara otomatis — saat kode checker/wiki berubah dan tiap jam. Temuan web, layanan &amp; data bisa diperbaiki sekali klik (🔧); temuan wiki ditangani manual.</div>
+  <div class="redup" style="margin-top:4px">Diperiksa otomatis tiap jam dan saat kode checker atau wiki berubah. Temuan wiki ditangani manual.</div>
 </header>
 <main>
   <div class="ringkas" id="ringkas"></div>
@@ -125,7 +125,7 @@ function gambar() {
       <div class="atas"><div><span class="id">${b.id}</span><b>${esc(b.judul)}</b><div>${esc(r?.ringkas || 'Belum diperiksa.')}</div></div>
         ${s ? `<span class="pil ${s}">${s}</span>` : ''}</div>
       ${s && s !== 'OK' ? (adaTombol(b, r)
-        ? `<div class="baris" style="margin-top:6px"><button class="perbaiki" data-perbaiki="${b.id}" ${sedang.has(b.id) || sedang.has('semua') ? 'disabled' : ''}>🔧 ${sedang.has(b.id) ? 'Memperbaiki…' : esc(b.perbaikan)}</button>
+        ? `<div class="baris" style="margin-top:6px"><button class="perbaiki" data-perbaiki="${b.id}" ${sedang.has(b.id) || sedang.has('semua') ? 'disabled' : ''}>${sedang.has(b.id) ? 'Memperbaiki…' : esc(b.perbaikan)}</button>
            <span class="redup">${esc(b.saran)}</span></div>`
         : `<div class="saran"><b>Perlu ditangani manual:</b> ${esc(b.saran)}</div>`) : ''}
       ${pesan[b.id] ? `<div class="hasilPerbaikan ${pesan[b.id].ok ? 'ok' : 'gagal'}">${pesan[b.id].ok ? '✓' : '✗'} ${esc(pesan[b.id].pesan)}${pesan[b.id].rinci ? `<pre>${esc(pesan[b.id].rinci)}</pre>` : ''}</div>` : ''}
@@ -134,8 +134,8 @@ function gambar() {
   }
   const n = bisaDiperbaiki().length;
   $('#semua').hidden = !n; $('#semua').disabled = sedang.size > 0;
-  $('#semua').textContent = sedang.has('semua') ? 'Memperbaiki…' : `🔧 Perbaiki semua (${n})`;
-  $('#daftar').innerHTML = html || `<div class="kosong">${fs === 'perlu' ? 'Tidak ada yang perlu diperbaiki. 🎉' : 'Tidak ada pemeriksaan yang cocok.'}</div>`;
+  $('#semua').textContent = sedang.has('semua') ? 'Memperbaiki…' : `Perbaiki semua (${n})`;
+  $('#daftar').innerHTML = html || `<div class="kosong">${fs === 'perlu' ? 'Tidak ada yang perlu diperbaiki.' : 'Tidak ada pemeriksaan yang cocok.'}</div>`;
 }
 
 async function muat() {
@@ -144,7 +144,7 @@ async function muat() {
     const o = DATA.oto;
     $('#info').textContent = (o.jalan ? 'Audit sedang berjalan… · ' : '') + (o.jeda ? 'Push otomatis DIJEDA · ' : '') +
       (HASIL.waktu ? `Diperiksa ${waktu(HASIL.waktu)} (${Math.round(HASIL.durasiMs / 100) / 10} dtk)` : 'Belum pernah diperiksa');
-    $('#riwayat').innerHTML = o.riwayat.slice(0, 15).map((r) => `<details class="riwayat"><summary>${esc(waktu(r.waktu))} — ${esc(r.pemicu)} — <b>${esc(r.hasil)}</b> · ${esc(r.push)}</summary>
+    $('#riwayat').innerHTML = o.riwayat.slice(0, 15).map((r) => `<details class="riwayat"><summary>${esc(waktu(r.waktu))} · ${esc(r.pemicu)} · <b>${esc(r.hasil)}</b> · ${esc(r.push)}</summary>
 <pre>${r.langkah.map((l) => `${l.ok ? '✓' : '✗'} ${esc(l.nama)}${l.ket ? ': ' + esc(l.ket) : ''}`).join('\n')}</pre></details>`).join('') || '<div class="redup">Belum ada.</div>';
     gambar();
   } catch (e) { $('#info').textContent = 'Gagal memuat: ' + e.message; }

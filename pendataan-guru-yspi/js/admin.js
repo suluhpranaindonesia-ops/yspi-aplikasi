@@ -154,7 +154,7 @@ async function bukaDashboard(akun) {
   if (!berhak) {
     pesan('Akun ini berhasil login, tetapi belum berhak membuka data guru.\n\n'
         + 'UID akun ini:\n' + akun.uid + '\n\n'
-        + 'Pengurus utama perlu menambahkan UID tersebut — lewat daftar pada '
+        + 'Pengurus utama perlu menambahkan UID tersebut lewat daftar pada '
         + 'firestore.rules, atau lewat dokumen pada koleksi "pengurus" di Firestore. '
         + 'Bila UID ini sudah terdaftar, tunggu satu menit lalu muat ulang halaman: '
         + 'perubahan aturan keamanan butuh waktu singkat untuk berlaku.');
@@ -578,7 +578,7 @@ $('#tombolExcel').addEventListener('click', async () => {
   if (tampil.length > 60 && !confirm(
         `Akan dibuat ${tampil.length} lembar biodata lengkap dengan fotonya.\n\n`
       + 'Berkasnya bisa berukuran besar dan perlu waktu beberapa menit. Untuk hasil '
-      + 'yang lebih ringan, gunakan kotak Cari dulu — ekspor hanya mengambil data '
+      + 'yang lebih ringan, gunakan kotak Cari dulu. Ekspor hanya mengambil data '
       + 'yang sedang tampil.\n\nLanjutkan?')) return;
 
   const tombol = $('#tombolExcel');
@@ -611,7 +611,7 @@ $('#tombolCetakSemua').addEventListener('click', async () => {
   if (tampil.length > 40 && !confirm(
         `Akan disusun ${tampil.length} halaman biodata berikut fotonya.\n\n`
       + 'Penyiapannya perlu waktu dan memakan memori browser. Untuk hasil yang lebih '
-      + 'ringan, saring dulu lewat kotak Cari — pencetakan hanya mengambil data yang '
+      + 'ringan, saring dulu lewat kotak Cari. Pencetakan hanya mengambil data yang '
       + 'sedang tampil.\n\nLanjutkan?')) return;
 
   const tombol = $('#tombolCetakSemua');

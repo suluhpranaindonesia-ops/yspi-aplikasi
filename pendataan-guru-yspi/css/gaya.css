@@ -27,9 +27,9 @@ body{
 .kepala .isi{max-width:1000px;margin:auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .kepala img{height:52px;width:auto;display:block}
 .kepala .label{font-size:13px;color:var(--abu);font-weight:600;letter-spacing:.02em;text-align:right}
-.pita{height:4px;background:linear-gradient(90deg,var(--merah-tua),var(--merah),var(--merah-terang))}
+.pita{height:4px;background:var(--merah)}
 
-.hero{background:linear-gradient(135deg,var(--merah-tua),var(--merah) 55%,var(--merah-terang));color:#fff;padding:34px 16px 38px}
+.hero{background:var(--merah);color:#fff;padding:34px 16px 38px}
 .hero .isi{max-width:1000px;margin:auto}
 .hero h1{margin:0 0 6px;font-size:27px;letter-spacing:-.4px;line-height:1.2}
 .hero p{margin:0;opacity:.94;font-size:15.5px;max-width:62ch}
@@ -44,8 +44,8 @@ main{max-width:1000px;margin:-18px auto 60px;padding:0 16px;position:relative}
 .bagian h2,.kartu>h2{margin:0 0 4px;color:var(--merah-tua);font-size:19px;display:flex;align-items:center}
 .langkah{
   display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
-  background:linear-gradient(135deg,var(--merah),var(--merah-tua));color:#fff;font-size:13px;font-weight:700;
-  margin-right:10px;flex:none;box-shadow:0 2px 6px rgba(143,18,25,.28)
+  background:var(--merah);color:#fff;font-size:13px;font-weight:700;
+  margin-right:10px;flex:none
 }
 .petunjuk{color:var(--abu);font-size:13.5px;margin:2px 0 18px 38px}
 .petunjuk.rata{margin-left:0}
@@ -83,7 +83,7 @@ textarea{min-height:84px;resize:vertical}
 /* ---------- tombol ---------- */
 button,.tombol{border:0;border-radius:10px;padding:11px 18px;font-weight:600;cursor:pointer;font-size:15px;font-family:inherit;line-height:1.3}
 button:disabled{opacity:.6;cursor:not-allowed}
-.utama{background:linear-gradient(135deg,var(--merah),var(--merah-tua));color:#fff;box-shadow:0 3px 10px rgba(143,18,25,.24)}
+.utama{background:var(--merah);color:#fff;box-shadow:0 1px 2px rgb(0 0 0 / .05)}
 .utama:hover:not(:disabled){filter:brightness(1.07)}
 .kedua{background:var(--merah-lembut);color:var(--merah-tua)}
 .kedua:hover{background:#fae4e4}
@@ -93,11 +93,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .aksi-form{display:flex;gap:10px;justify-content:flex-end;margin-top:28px;padding-top:22px;border-top:1px solid #f0e9ea}
 
 /* ---------- pesan ---------- */
-.catatan{background:var(--merah-lembut);border-left:4px solid var(--merah);padding:13px 15px;border-radius:10px;font-size:14.5px;margin-bottom:20px}
+.catatan{background:var(--merah-lembut);padding:13px 15px;border-radius:10px;font-size:14.5px;margin-bottom:20px}
 .pesan{padding:14px 16px;border-radius:12px;margin-bottom:18px;font-weight:500;display:none;white-space:pre-line}
-.pesan.ok{background:#e9f7ee;color:#15653a;border-left:4px solid #2e9e5b}
+.pesan.ok{background:#e9f7ee;color:#15653a}
 .pesan.galat{background:#fff0f0;color:#96161d;border-left:4px solid var(--merah)}
-.pesan.info{background:var(--merah-lembut);color:var(--merah-tua);border-left:4px solid var(--merah-terang)}
+.pesan.info{background:var(--merah-lembut);color:var(--merah-tua)}
 .memuat{opacity:.55;pointer-events:none}
 
 /* ---------- halaman sukses ---------- */
@@ -116,8 +116,8 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 /* ---------- dashboard ---------- */
 .statistik{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-.stat{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--bayang);border-top:3px solid var(--merah)}
-.stat .angka{font-size:28px;font-weight:800;color:var(--merah-tua);line-height:1.15}
+.stat{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--bayang)}
+.stat .angka{font-size:28px;font-weight:600;color:var(--merah-tua);line-height:1.15}
 .stat .judul{font-size:13px;color:var(--abu);margin-top:2px}
 .perkakas{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .perkakas>div:first-child{flex:1 1 240px}

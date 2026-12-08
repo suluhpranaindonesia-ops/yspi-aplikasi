@@ -33,7 +33,7 @@ export function TesDashboard({guru}:{guru:{phone:string;name:string}[]}){
  useEffect(()=>{void load();const t=setInterval(load,60000);return()=>clearInterval(t)},[]);
  const namaGuru=new Map(guru.filter(g=>g.phone).map(g=>[nomor(g.phone),g.name]));
  const nama=(l:Lembar)=>namaGuru.get(l.pengirim?.nomor||'')||l.namaLembar||l.pengirim?.namaWa||l.pengirim?.nomor||l.pesertaId;
- const intro=<section className="growth-intro"><div><p className="eyebrow">PUSAT TES YSPI</p><h2>Pretest &amp; postest guru.</h2><p>Guru mengirim lembar lewat WhatsApp (grup kegiatan atau chat pribadi ke YSPI Agent): <strong>#pretest 2</strong> lalu foto, atau foto/jawaban saja saat sesi berlangsung. Agen hanya membalas tanda terima (tanpa nilai); foto dibaca model lokal dan dinilai dari kunci. Halaman ini hanya menampilkan.</p></div><ClipboardCheck size={42}/></section>;
+ const intro=<section className="growth-intro"><div><p>Guru mengirim lembar lewat WhatsApp (grup kegiatan atau chat pribadi ke YSPI Agent): <strong>#pretest 2</strong> lalu foto, atau foto/jawaban saja saat sesi berlangsung. Agen hanya membalas tanda terima (tanpa nilai); foto dibaca model lokal dan dinilai dari kunci. Halaman ini hanya menampilkan.</p></div><ClipboardCheck size={42}/></section>;
  if(error)return <div className="growth-space">{intro}<p className="error" role="alert">{error}</p></div>;
  if(!data)return <div className="growth-space">{intro}<section className="panel empty"><ClipboardCheck/><h3>Memuat data Pusat Tes…</h3></section></div>;
  if(!data.aktif)return <div className="growth-space">{intro}<section className="panel empty"><ClipboardCheck/><h3>Pusat Tes belum tersambung</h3><p>{data.alasan}</p></section></div>;

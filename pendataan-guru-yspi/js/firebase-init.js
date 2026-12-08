@@ -86,8 +86,8 @@ export function jelaskanGalat(err) {
   }
   if (kode.includes('PUSTAKA_GAGAL')) {
     return 'Komponen sistem gagal dimuat. Jaringan yang Anda pakai tampaknya memblokir '
-         + 'alamat www.gstatic.com. Coba jaringan lain — misalnya beralih dari WiFi '
-         + 'kantor ke data seluler — lalu muat ulang halaman ini.';
+         + 'alamat www.gstatic.com. Coba jaringan lain, misalnya beralih dari WiFi '
+         + 'kantor ke data seluler, lalu muat ulang halaman ini.';
   }
   if (DARI_BERKAS) {
     return 'Halaman ini dibuka langsung dari berkas di komputer (file://), sehingga '

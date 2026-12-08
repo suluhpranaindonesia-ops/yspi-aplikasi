@@ -36,12 +36,12 @@ const jenisOf=(k:Kegiatan)=>JENIS.includes(k.jenis)?k.jenis:'Kegiatan lain';
 function Detail({k,kembali,bukaFoto}:{k:Kegiatan;kembali:()=>void;bukaFoto:(i:number)=>void}){
  return <article className="temu-kegiatan">
   <button className="text-button kegiatan-kembali" onClick={kembali}><ArrowLeft size={16}/>Semua kegiatan</button>
-  <section className="temu-hero"><img src={src(k,k.foto[0].n)} alt={k.foto[0].ket}/><div><p className="eyebrow">{k.jenis.toUpperCase()} · {k.wilayah.toUpperCase()}</p><h2>{k.judul}</h2><ul className="temu-fakta"><li><CalendarDays size={17}/>{k.tanggal} · {k.waktu}</li><li><MapPin size={17}/>{k.tempat}</li><li><Users size={17}/>{k.peserta}</li></ul></div></section>
+  <section className="temu-hero"><img src={src(k,k.foto[0].n)} alt={k.foto[0].ket}/><div><h2>{k.judul}</h2><ul className="temu-fakta"><li><CalendarDays size={17}/>{k.tanggal} · {k.waktu}</li><li><MapPin size={17}/>{k.tempat}</li><li><Users size={17}/>{k.peserta}</li></ul></div></section>
   <div className="temu-grid"><section className="panel compact"><h2>Ringkasan kegiatan</h2><p className="muted">{k.ringkasan}</p><h3 className="temu-sub">Tim YSPI</h3><p className="muted">{k.tim}</p></section>
   <section className="panel compact"><h2>Susunan acara</h2><ol className="temu-rundown">{k.rundown.map(([w,a])=><li key={w}><span>{w}</span>{a}</li>)}</ol></section></div>
   <div className="temu-grid"><section className="panel compact"><h2>Yang kami dengar dari guru</h2><ul className="temu-list">{k.didengar.map(x=><li key={x}>{x}</li>)}</ul></section>
   <section className="panel compact"><h2>Langkah pendampingan berikutnya</h2><ul className="temu-list">{k.arah.map(x=><li key={x}>{x}</li>)}</ul>{k.pesan&&<p className="temu-pesan"><HandHeart size={18}/>{k.pesan}</p>}</section></div>
-  <section className="panel compact"><div className="panel-heading"><div><h2>Galeri foto</h2><p>{k.foto.length} foto kegiatan. Klik untuk memperbesar.</p></div></div><div className="temu-galeri">{k.foto.map((f,i)=><button key={f.n} onClick={()=>bukaFoto(i)} aria-label={'Perbesar foto: '+f.ket}><img src={src(k,f.n,true)} alt={f.ket} loading="lazy"/></button>)}</div></section>
+  <section className="panel compact"><div className="panel-heading"><div><h2>Galeri foto</h2><p>{k.foto.length} foto kegiatan.</p></div></div><div className="temu-galeri">{k.foto.map((f,i)=><button key={f.n} onClick={()=>bukaFoto(i)} aria-label={'Perbesar foto: '+f.ket}><img src={src(k,f.n,true)} alt={f.ket} loading="lazy"/></button>)}</div></section>
  </article>;
 }
 

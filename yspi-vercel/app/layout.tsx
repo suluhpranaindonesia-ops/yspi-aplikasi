@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "YSPI — Cerita & Pencapaian Guru",
+  title: "YSPI · Cerita & pencapaian guru",
   description: "Pusat cerita guru, kisah berdampak, dan dukungan Yayasan Suluh Prana Indonesia.",
   other: {
     "codex-preview": "development",

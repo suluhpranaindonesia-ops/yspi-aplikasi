@@ -235,8 +235,8 @@ $('#foto').addEventListener('change', async e => {
     pratinjau.innerHTML = '';
     pratinjau.appendChild(gambar);
     info.textContent = fotoSiap.size < file.size
-      ? `Siap dikirim — ${ukuran(file.size)} diperkecil menjadi ${ukuran(fotoSiap.size)}.`
-      : `Siap dikirim — ${ukuran(fotoSiap.size)}.`;
+      ? `Siap dikirim: ${ukuran(file.size)} diperkecil menjadi ${ukuran(fotoSiap.size)}.`
+      : `Siap dikirim: ${ukuran(fotoSiap.size)}.`;
     bersihkanPesan();
   } catch (err) {
     pratinjau.textContent = 'Belum ada foto';
@@ -269,7 +269,7 @@ function blobKeTeks(blob) {
 
 /* Harus sama persis dengan batas pada firestore.rules. */
 const PANJANG_MINIMUM = [
-  ['nama', 2, 'Nama lengkap terlalu pendek — mohon tulis nama lengkap Anda, minimal 2 huruf.'],
+  ['nama', 2, 'Nama lengkap terlalu pendek. Tulis nama lengkap Anda, minimal 2 huruf.'],
   ['telepon_hp', 5, 'Nomor HP / WhatsApp terlalu pendek. Mohon tulis nomor lengkap, contoh: 081234567890.'],
   ['no_rekening', 5, 'Nomor rekening terlalu pendek. Mohon tulis nomor rekening lengkap.'],
   ['nama_bank', 2, 'Nama bank terlalu pendek. Mohon tulis nama bank, contoh: BRI.'],
@@ -439,7 +439,7 @@ $('#tombolIsiLagi').addEventListener('click', () => {
 const adaDraf = pulihkanDraf();
 if (!daftar.children.length) tambahSekolah();
 if (adaDraf && !DARI_BERKAS && !belumDikonfigurasi()) {
-  pesan('Isian Anda sebelumnya berhasil dipulihkan. Silakan lanjutkan — foto perlu dipilih ulang.', 'ok');
+  pesan('Isian Anda sebelumnya berhasil dipulihkan. Silakan lanjutkan; foto perlu dipilih ulang.', 'ok');
 }
 
 form.addEventListener('input', simpanDraf);
