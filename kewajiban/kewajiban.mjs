@@ -124,7 +124,16 @@ export function kumpul(file = WORKBOOK, today = hariIniWIB()) {
     }
   }
   terapkanTutup(rutin, tb); // juga untuk baris tambahan.json (R05 Okt, T01, …)
-  cocokkanRegister(rutin);
+  const register = cocokkanRegister(rutin);
+  // Arahan Daniel 29 Nov 2026: kas kecil tidak ditagih selama Daniel belum menyerahkan bon.
+  // Isi ulang baru perlu bila ada #bon kas kecil (dicatat pemantau dasbor keuangan) yang lebih
+  // baru dari voucher kas kecil (akun 1-1100) terakhir di register.
+  if (!perluIsiKasKecil(register)) {
+    for (let i = rutin.length - 1; i >= 0; i--) {
+      const x = rutin[i];
+      if (x.irama === 'mingguan' && x.akun === '1-1100' && !sudahAdaVoucher(x)) rutin.splice(i, 1);
+    }
+  }
   // Arahan Daniel 20 Okt 2026: kas kecil mingguan yang minggunya lewat tanpa voucher berarti
   // memang tidak perlu diisi — dibuang, bukan ditumpuk sebagai "lewat jatuh tempo".
   for (let i = rutin.length - 1; i >= 0; i--) {
@@ -169,6 +178,20 @@ function cocokkanRegister(rutin) {
     const c = daftar.find((d) => !terpakai.has(d.no) && d.tgl && cocok(d, x));
     if (c) { terpakai.add(c.no); x.noVoucher = c.no; x.status = `Voucher ${c.status} (register)`; }
   }
+  return daftar;
+}
+
+// Bon kas kecil dicatat pemantau #bon dasbor keuangan (keuangan-web/data/keuangan.json, hanya
+// dibaca). Bon "bukan-kas-kecil" dan "ditolak" tidak dihitung. Register tak terbaca → tidak ditagih.
+const BON = path.join(DIR, '..', 'keuangan-web', 'data', 'keuangan.json');
+function perluIsiKasKecil(register) {
+  if (!register) return false;
+  let bon = [];
+  try { bon = JSON.parse(fs.readFileSync(BON, 'utf8')).bon || []; } catch { return false; }
+  const bonTerakhir = bon.filter((b) => b.tanggal && !['bukan-kas-kecil', 'ditolak'].includes(b.status))
+    .map((b) => b.tanggal).sort().pop();
+  const isiTerakhir = register.filter((d) => d.akun === '1-1100' && d.tgl).map((d) => d.tgl).sort().pop() || '';
+  return !!bonTerakhir && bonTerakhir > isiTerakhir;
 }
 
 // Arahan pengurus yang menimpa baris workbook. Dipakai juga oleh dasbor keuangan-web (tabel
@@ -267,7 +290,7 @@ export function susunPesan({ rutin, keg }, today, paksaRingkasan = false) {
       else if (batas < today) terlambat.push(`🧾 LPJ lewat batas (${fmt(batas)}): ${k.lembar} · PIC ${k.pic}`);
     }
   }
-  const ringkasan = hariMinggu(today) === 1 || paksaRingkasan;
+  const ringkasan = (hariMinggu(today) === 1 && bacaTambahan().ringkasanSenin !== false) || paksaRingkasan;
   const blok = [];
   if (ringkasan) {
     const until = geser(today, 30);
