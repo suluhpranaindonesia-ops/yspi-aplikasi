@@ -239,7 +239,7 @@ export function susunPengumuman({ kegiatanBaru, tanggalBerubah }) {
       : `PIC mohon mengirim file pengeluaran paling lambat ${k.batas} (H-14).`));
   }
   for (const t of tanggalBerubah) baris.push(`• Tanggal berubah: ${t.teks}`);
-  baris.push('', 'Mohon kegiatan baru dicatat di lembar kegiatan & Daftar Kegiatan pada file DRAFT/ops/YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx, dan tanggal yang berubah diperbarui. Terima kasih 🙏');
+  baris.push('', 'Mohon kegiatan baru dicatat di lembar kegiatan & Daftar Kegiatan pada file DRAFT/ops/tata-kelola/YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx, dan tanggal yang berubah diperbarui. Terima kasih 🙏');
   return baris.join('\n').replace(/#/g, '');
 }
 

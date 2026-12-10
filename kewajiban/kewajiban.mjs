@@ -24,7 +24,7 @@ import { mintaModelKirim } from '../../../wa-konsol/pengingat/lokal-lengkap.mjs'
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const VAULT = 'C:/Users/suluh/Vault-SPI';
 const BRIDGE = path.join(VAULT, 'WA-Lokal');
-const WORKBOOK = path.join(VAULT, 'DRAFT', 'ops', 'YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx');
+const WORKBOOK = path.join(VAULT, 'DRAFT', 'ops', 'tata-kelola', 'YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx');
 const GRUP_FINANSIAL = JSON.parse(fs.readFileSync(path.join(DIR, 'lokal.json'), 'utf8')).grupFinansial; // ID grup tidak ditulis di kode
 const LOG = 'C:/Users/suluh/.dsh/pengingat.log';
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -317,7 +317,7 @@ export function susunPesan({ rutin, keg }, today, paksaRingkasan = false) {
   if (!bagian.length) return null;
   return [`🔔 *Pengingat Kewajiban Finansial YSPI* — ${fmt(today)}`, '', ...bagian, '',
     'Voucher diajukan lewat alur voucher di grup ini. Setelah transfer, status diperbarui di lembar Pembayaran Rutin.',
-    'File: DRAFT/ops/YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx'].join('\n')
+    'File: DRAFT/ops/tata-kelola/YSPI-Jadwal-Rutin-dan-Kegiatan-2026-2027.xlsx'].join('\n')
     .replace(/#/g, ''); // grup ini dipantau agen pencatat voucher: jangan ada tanda pagar
 }
 
