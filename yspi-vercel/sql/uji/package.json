@@ -1,0 +1,9 @@
+{
+  "name": "yspi-vercel-uji-rls",
+  "private": true,
+  "type": "module",
+  "description": "Uji RLS migrasi 010 memakai PGlite (Postgres WASM). Terpisah dari dependensi web.",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.6"
+  }
+}

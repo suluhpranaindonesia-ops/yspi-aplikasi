@@ -8,7 +8,7 @@ assert.equal(cfg.enabled,true);assert.equal(cfg.ready,true);
 assert.equal(cfg.url,'https://qpqpvktvezdqzdcpueve.supabase.co');
 assert.ok(cfg.key.startsWith('sb_publishable_'));
 console.log('PASS page, security headers, new Supabase project');
-for(const path of ['/api/reports','/api/growth','/api/auth/me','/api/jobs/11111111-1111-4111-8111-111111111111','/api/media/test','/api/programs']){
+for(const path of ['/api/reports','/api/growth','/api/auth/me','/api/jobs/11111111-1111-4111-8111-111111111111','/api/media/test','/api/programs','/api/komunitas']){
  assert.equal((await read(path)).status,401,path);console.log('PASS anonymous denied',path);
 }
 assert.equal((await fetch(origin+'/api/reports',{headers:{Authorization:'Bearer invalid-token'}})).status,401);
@@ -16,6 +16,12 @@ assert.equal((await fetch(origin+'/api/reports',{method:'POST',headers:{Origin:'
 assert.equal((await fetch(origin+'/api/bridge/heartbeat',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'})).status,401);
 for(const t of ['yspi_reports','yspi_members','yspi_media','yspi_growth_plans','yspi_growth_events','yspi_jobs','yspi_programs']){
  const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=0',{headers:{apikey:cfg.key},signal:AbortSignal.timeout(15000)});
+ assert.ok([401,403].includes(r.status),t);console.log('PASS anonymous Supabase denied',t);
+}
+// Tabel baru migrasi 010: anonim harus ditolak. 404 = migrasi 010 belum dijalankan (bukan gagal).
+for(const t of ['orang','alias_wa','komunitas','keanggotaan','tautan_pribadi']){
+ const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=0',{headers:{apikey:cfg.key},signal:AbortSignal.timeout(15000)});
+ if(r.status===404){console.log('BELUM ADA — migrasi 010 belum dijalankan:',t);continue;}
  assert.ok([401,403].includes(r.status),t);console.log('PASS anonymous Supabase denied',t);
 }
 console.log('PASS invalid-token, cross-origin and old-bridge protection. No accounts or data changed.');
@@ -36,6 +42,15 @@ if(!jwt){
   let aman=[401,403].includes(r.status);
   if(r.status===200){const b=await r.json().catch(()=>null);aman=Array.isArray(b)&&b.length===0;}
   assert.ok(aman,`BOCOR: non-member bisa membaca ${t} (status ${r.status}). RLS harus membatasi ke member aktif, bukan sekadar authenticated.`);
+  console.log('PASS non-member denied',t);
+ }
+ // Tabel baru migrasi 010: non-member juga harus ditolak; 404 = migrasi 010 belum dijalankan.
+ for(const t of ['orang','alias_wa','komunitas','keanggotaan','tautan_pribadi']){
+  const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=1',{headers:h,signal:AbortSignal.timeout(15000)});
+  if(r.status===404){console.log('BELUM ADA — migrasi 010 belum dijalankan:',t);continue;}
+  let aman=[401,403].includes(r.status);
+  if(r.status===200){const b=await r.json().catch(()=>null);aman=Array.isArray(b)&&b.length===0;}
+  assert.ok(aman,`BOCOR: non-member bisa membaca ${t} (status ${r.status}). RLS harus membatasi ke member aktif.`);
   console.log('PASS non-member denied',t);
  }
  // Storage: daftar & unduh objek bucket media harus ditolak untuk non-member.

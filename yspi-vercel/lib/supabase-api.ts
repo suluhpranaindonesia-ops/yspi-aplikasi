@@ -5,6 +5,17 @@ import {reportSchema} from './report';
 import {missingFields} from './report-rules';
 import {bacaPusatTes} from './pusat-tes';
 import {programs} from './program-api';
+// Daftar bawaan komunitas (dipakai API /api/komunitas bila migrasi 010 belum dijalankan).
+// Jaga SINKRON dengan sql\migrasi\010_orang_komunitas.sql.
+const DAFTAR_KOMUNITAS_BAWAAN=[
+ {kode:'cilacap',nama:'Cilacap',pola_wilayah:['cilacap']},
+ {kode:'banyumas-purwokerto',nama:'Banyumas & Purwokerto',pola_wilayah:['banyumas','purwokerto']},
+ {kode:'gabungan',nama:'Grup Gabungan',pola_wilayah:['cilacap','banyumas','purwokerto']},
+ {kode:'yogyakarta',nama:'Yogyakarta',pola_wilayah:['yogyakarta','jogja']},
+ {kode:'riau',nama:'Riau',pola_wilayah:['riau']},
+ {kode:'pouk-sambu',nama:'POUK Sambu / Hamba Tuhan',pola_wilayah:['pouk','sambu','hamba tuhan']},
+ {kode:'bimbel-paud',nama:'Bimbel & PAUD',pola_wilayah:['bimbel','paud']},
+];
 export const supabaseEnabled=()=> supabaseEnvironment().YSPI_AUTH_MODE==='supabase';
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const idSchema=z.string().regex(/^[a-zA-Z0-9_-]{1,150}$/);
@@ -94,6 +105,13 @@ export async function supabaseApi(req:Request){try{
  }
  // Program kerja guru (POAC + KPI), migrasi 008. Tidak ada hapus: hanya arsip.
  if(section==='programs')return await programs(req,db,user.id,user.email||'pengurus');
+ // Komunitas (migrasi 010). Bila tabel belum ada, kembalikan daftar bawaan supaya web tidak rusak.
+ if(section==='komunitas'&&req.method==='GET'){
+  const {data,error}=await db.from('komunitas').select('kode,nama,pola_wilayah').eq('aktif',true).order('urutan',{ascending:true}).limit(100);
+  if(error?.code==='PGRST205'||error?.code==='42P01')return json({bawaan:true,komunitas:DAFTAR_KOMUNITAS_BAWAAN});
+  fail(error);
+  return json({bawaan:false,komunitas:data||[]});
+ }
  // Old bridge-token endpoints are intentionally unavailable in Supabase mode.
  return json({error:'Rute tidak ditemukan.'},404);
  }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||(e as Error).message==='INVALID')return json({error:'Format data tidak valid.'},400);console.error('YSPI Supabase request failed');return json({error:'Penyimpanan belum tersedia. Silakan coba lagi.'},503)}

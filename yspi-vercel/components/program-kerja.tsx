@@ -23,7 +23,7 @@ async function api(url:string,body?:unknown,method='POST'):Promise<any>{const r=
 function realisasiTerakhir(p:Program,kpiId:string){const l=[...(p.progress||[])].sort((a,b)=>(b.tanggal+b.waktu).localeCompare(a.tanggal+a.waktu)).find(x=>x.realisasi?.[kpiId]!=null);return l?{nilai:l.realisasi[kpiId],tanggal:l.tanggal}:null}
 const kosong=()=>({id:'',teacher_name:'',teacher_phone:'',school:'',region:'',name:'',goal:'',audience:'',plan:'',organize:'',actuate:'',control:'',resources:'',budget:'',start_date:'',end_date:''});
 
-export function ProgramKerja({guru}:{guru:GuruProgram[]}){
+export function ProgramKerja({guru,polaWilayah=[]}:{guru:GuruProgram[];polaWilayah?:string[]}){
  const [items,setItems]=useState<Program[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[filter,setFilter]=useState('semua');
  const [lihat,setLihat]=useState<string|null>(null),[formOpen,setFormOpen]=useState(false),[form,setForm]=useState<Record<string,string>>(kosong),[kpi,setKpi]=useState<{id?:string;indikator:string;satuan:string;target:string}[]>([]),[saving,setSaving]=useState(false);
  const [catat,setCatat]=useState<Program|null>(null),[kj,setKj]=useState<{tanggal:string;kegiatan:string;catatan:string;realisasi:Record<string,string>}>({tanggal:hariIni(),kegiatan:'',catatan:'',realisasi:{}});
@@ -32,7 +32,7 @@ export function ProgramKerja({guru}:{guru:GuruProgram[]}){
  useEffect(()=>{load();const i=setInterval(load,30000);return()=>clearInterval(i)},[]);
  useEffect(()=>{setCatatanStatus('');setArsipTanya(false)},[lihat]);
  const dipilih=items.find(p=>p.id===lihat)||null;
- const cocok=(p:Program)=>(filter==='semua'||p.status===filter)&&[p.name,p.teacher_name,p.school,p.region,p.goal].join(' ').toLowerCase().includes(query.toLowerCase());
+ const cocok=(p:Program)=>(filter==='semua'||p.status===filter)&&(polaWilayah.length===0||polaWilayah.some(x=>(p.region||'').toLowerCase().includes(x.toLowerCase())))&&[p.name,p.teacher_name,p.school,p.region,p.goal].join(' ').toLowerCase().includes(query.toLowerCase());
  const tampil=items.filter(cocok),hitung=(s:string)=>items.filter(p=>p.status===s).length;
  const namaGuru=[...new Map(guru.filter(g=>g.name).map(g=>[g.name.toLowerCase(),g])).values()];
 
