@@ -1,4 +1,4 @@
-// pengirim-ritme/kirim.mjs — SATU-SATUNYA pengirim terjadwal trivia ke grup komunitas (Tahap 3).
+// pengirim-ritme/kirim.mjs — SATU-SATUNYA pengirim terjadwal trivia dan materi ke grup komunitas.
 //
 // Dijalankan Penjadwal Tugas Windows tiap 5 menit lewat peluncur.vbs (tanpa jendela).
 // Membaca jadwal_kirim berstatus 'terjadwal' (atau 'gagal' dengan dicoba<3) yang waktunya
@@ -15,7 +15,7 @@
 //   (bawaan)  tiruan — rest & kirim tiruan, mencatat saja. TIDAK mengirim ke WhatsApp/Supabase.
 //   --nyata   sungguhan — Supabase + Konsol nyata (HANYA Daniel/penjadwal yang menjalankan).
 //
-// Bentuk pesan HARUS dikenali penghubung 8773 (kata "Trivia" + "Renungkan"); ayat diambil
+// Khusus trivia, bentuk pesan HARUS dikenali penghubung 8773 (kata "Trivia" + "Renungkan"); ayat diambil
 // apa adanya dari kartu (TB 1974), tidak dibuat model.
 
 import fs from 'node:fs';
@@ -46,6 +46,26 @@ export function susunPesanTrivia(k) {
   return baris.join('\n');
 }
 
+// Tolak konten berisiko, jangan menulis ulang materi atau kutipan pengurus.
+export const teksGrupAman = teks => !/trivia|renungkan|\b(?:tugas|pr)\b|https?:|www\.|\/t\/|@lid/iu.test(teks);
+
+export function susunPesanMateri(m) {
+  const baris = ['*Materi Pembinaan YSPI*', '', 'Bab ' + m.bab + ': ' + m.judul];
+  if (m.ringkas) baris.push('', m.ringkas);
+  const ada = m.tugas?.some(t => t.aktif);
+  if (ada && !m.label) throw new Error('Label belum tersedia');
+  baris.push('', 'Buka Kelas saya melalui tautan pribadi Anda untuk membaca materi' +
+    (ada ? ' dan menjawab ' + m.label : '') + '.');
+  const teks = baris.join('\n');
+  if (!teksGrupAman(teks)) throw new Error('Teks materi tidak aman untuk grup');
+  return teks;
+}
+
+function layak(j) {
+  const m = j.materi;
+  return m?.status === 'terbit' && j.komunitas?.aktif === true && m.kelompok === j.komunitas.kelompok;
+}
+
 // Baca izin-grup.json -> daftar jid grup yang BOLEH dikirimi. Kosong/rusak = [].
 export function bacaIzinGrup(teks) {
   try {
@@ -72,6 +92,7 @@ export async function jalankan({ rest, kirimPesan, izinGrup = [], sekarang = () 
   const jadwal = await rest.bacaJadwalDue(sekarang());
   for (const j of jadwal) {
     hasil.diproses++;
+    if ((j.materi_id || j.materi) && !layak(j)) { hasil.dilewati++; continue; }
     const jid = j.komunitas?.jid_grup || '';
     const kode = j.komunitas?.kode || '';
     if (!izinGrup.includes(jid)) { hasil.tidakDiizinkan++; catat('tidak diizinkan', j.id, kode); continue; }
@@ -83,7 +104,7 @@ export async function jalankan({ rest, kirimPesan, izinGrup = [], sekarang = () 
     if (!diklaim) { hasil.dilewati++; catat('sudah diklaim', j.id, kode); continue; }
     const telat = terlambatMenit(j.waktu, sekarang());
     try {
-      await kirimPesan(jid, susunPesanTrivia(j.kartu || {}));
+      await kirimPesan(jid, j.materi ? susunPesanMateri(j.materi) : susunPesanTrivia(j.kartu || {}));
     } catch (e) {
       const ulang = e?.bolehUlang === true;
       await rest.tandaiGagal(j.id, String(e?.message || e).slice(0, 300), { final: !ulang });
@@ -110,13 +131,29 @@ export function ringkasanHasil(h) {
 
 export function buatRest(dasar, kunci) {
   const H = { apikey: kunci, ...(String(kunci).startsWith('eyJ') ? { Authorization: 'Bearer ' + kunci } : {}), 'Content-Type': 'application/json' };
-  const periksa = async (r) => { if (!r.ok) throw new Error('Supabase HTTP ' + r.status + ': ' + String(await r.text()).slice(0, 200)); return r; };
+  const periksa = async (r) => { if (!r.ok) throw new Error('Supabase HTTP ' + r.status); return r; };
   return {
     async bacaJadwalDue(nowMs) {
       const iso = new Date(nowMs).toISOString();
-      const r = await periksa(await fetch(`${dasar}/rest/v1/jadwal_kirim?select=id,kartu_id,waktu,status,dicoba,galat,kartu:trivia_kartu(judul,ayat_rujukan,ayat_teks,isi,renungkan,status),komunitas:komunitas(jid_grup,kode)&status=in.(terjadwal,gagal)&waktu=lte.${iso}&order=waktu.asc&limit=500`, { headers: H }));
-      const data = await r.json();
-      return (Array.isArray(data) ? data : []).filter((j) => (j.status === 'terjadwal' || (j.status === 'gagal' && j.dicoba < 3)) && j.kartu?.status === 'terbit');
+      const kolom = 'id,kartu_id,materi_id,waktu,status,dicoba,kartu:trivia_kartu(judul,ayat_rujukan,ayat_teks,isi,renungkan,status),' +
+        'materi:materi(bab,judul,ringkas,status,kelompok,tugas(aktif)),komunitas:komunitas(jid_grup,kode,aktif,kelompok)';
+      const url = dasar + '/rest/v1/jadwal_kirim?select=' + kolom +
+        '&or=(status.eq.terjadwal,and(status.eq.gagal,dicoba.lt.3))&waktu=lte.' + iso + '&order=waktu.asc,id.asc';
+      const due = [];
+      for (let offset=0; ; offset+=500) {
+        const r = await periksa(await fetch(url + '&limit=500&offset=' + offset, { headers: H }));
+        const rows = await r.json();
+        due.push(...rows.filter(j => (j.status === 'terjadwal' || (j.status === 'gagal' && j.dicoba < 3)) &&
+          (j.materi_id ? layak(j) : j.kartu?.status === 'terbit')));
+        if (rows.length < 500) break;
+      }
+      const latihan = due.filter(j => j.materi?.tugas?.some(t => t.aktif));
+      if (latihan.length) {
+        const r = await periksa(await fetch(dasar + '/rest/v1/rpc/materi_setelan', { headers: H }));
+        const { label } = await r.json();
+        for (const j of latihan) j.materi.label = label;
+      }
+      return due;
     },
     async klaim(id) {
       const r = await periksa(await fetch(`${dasar}/rest/v1/rpc/trivia_klaim_kirim`, { method: 'POST', headers: H, body: JSON.stringify({ p_id: id }) }));
@@ -151,7 +188,7 @@ export async function kirimKeKonsol(konsol, to, teks) {
   if (!r.ok || hasil.ok !== true) {
     const pesan = String(hasil.error || ('Konsol HTTP ' + r.status));
     // "belum tersambung ke WhatsApp" dilempar Konsol SEBELUM mengirim (wa-konsol.mjs kirim()).
-    throw new GalatKirim(pesan.slice(0, 200), /belum tersambung/i.test(pesan));
+    throw new GalatKirim(pesan.slice(0, 200), /belum tersambung ke WhatsApp/i.test(pesan));
   }
   return hasil;
 }
@@ -206,11 +243,11 @@ function restTiruan() {
 async function main() {
   const nyata = process.argv.includes('--nyata');
   const kering = process.argv.includes('--kering');
-  const kunci = ambilKunciBerkas(DATA_DIR);
+  const kunci = kering ? () => {} : ambilKunciBerkas(DATA_DIR);
   if (!kunci) { console.log('Proses pengirim lain sedang berjalan; putaran ini dilewati.'); return; }
   try {
     if (!nyata) {
-      const hasil = await jalankan({ rest: restTiruan(), kirimPesan: async () => {}, izinGrup: [], catat: (s, id, k) => catatLog(DATA_DIR, 'TIRUAN ' + s, id, k) });
+      const hasil = await jalankan({ rest: restTiruan(), kirimPesan: async () => {}, izinGrup: [], catat: kering ? () => {} : (s, id, k) => catatLog(DATA_DIR, 'TIRUAN ' + s, id, k) });
       console.log('MODE TIRUAN (tidak mengirim apa pun). ' + ringkasanHasil(hasil));
       return;
     }

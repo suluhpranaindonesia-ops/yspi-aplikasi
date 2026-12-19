@@ -102,3 +102,84 @@
 .jadwal-baris .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:#6e7986}
 .jadwal-baris-aksi{display:flex;gap:8px;align-items:center;flex-shrink:0}
 @media(max-width:700px){.jadwal-baris{flex-direction:column;align-items:stretch}.jadwal-baris-aksi{justify-content:flex-end}}
+
+/* Tahap 4 — gunakan warna, panel, dan pola formulir Ruang Tumbuh Guru. */
+.lms,.lms :is(section,div,label,span,input,select),.trivia-shell,.trivia-shell *{min-width:0;overflow-wrap:anywhere}
+.lms,.trivia-shell,.trivia-shell :is(.trivia-kartu,.trivia-form,.trivia-daftar),.jadwal-grup,.kelas{grid-template-columns:minmax(0,1fr)}
+.lms{max-width:72rem}
+.ruang-lms h1,.lms h2,.trivia-shell :is(h1,h2,h3){font-family:"Segoe UI",Arial,sans-serif;font-weight:700;letter-spacing:-.02em}
+.lms h2,.kelas h3{font-size:1.25rem;line-height:1.35}
+.lms :is(small,.muted,.meta,.panel-heading p),.ruang-lms :is(.topbar-left,.page-footer,.connection),
+.trivia-shell :is(.workspace-label,.trivia-hitung,.trivia-lama h2,footer,.empty p),
+body:has(.ruang-lms) :is(.workspace-label,.komunitas-pilih>span,.section-label,.side-note,.account small){color:#495769}
+.lms .jadwal-grup>h3{color:#465568}
+.lms .badge,.trivia-shell .badge{color:#435268}
+.lms .badge.amber{color:#80500a}
+.lms .badge.green,.trivia-shell .badge.green,.trivia-shell .trivia-sudah,.lms .trivia-sudah{color:#196641}
+.lms .badge.red{color:#9c2029}
+.lms small{display:block;margin-top:4px;font-size:.85rem;font-weight:400}
+.bank-alat{display:flex;flex-wrap:wrap;align-items:end;gap:14px}
+.lms label{display:grid;gap:6px;font-size:.875rem;font-weight:600}
+.lms :is(input,select){display:block;width:100%;max-width:100%;padding:8px 12px;font:inherit;font-weight:400;background:white;height:44px;border:1px solid #788596;border-radius:8px}
+.lms select{padding-right:34px;text-overflow:ellipsis}
+.lms [data-slot=native-select-wrapper]{width:100%}
+.lms [data-slot=native-select-icon]{color:#435268;opacity:1}
+.bank-alat label:first-child{width:min(100%,20rem)}
+.bank-baris{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:14px;align-items:center;text-align:left;padding:18px 20px;width:100%;color:#242b35}
+.bank-baris:hover,.bank-baris[aria-expanded=true]{background:#fbf4f4}
+.bank-baris[aria-expanded=true] svg{transform:rotate(180deg)}
+.bank-soal,.kelas-soal{border-top:1px solid var(--border);padding-top:18px}
+.bank-soal blockquote{padding:12px 0}
+.lms .trivia-lama-isi{padding:22px;gap:18px}
+.lms a,.trivia-shell a{color:#9c2029;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.pekan-hari{display:grid;grid-template-columns:9rem minmax(0,1fr) 10rem;align-items:center;gap:18px;padding:22px 25px}
+.pekan-hari+.pekan-hari{border-top:1px solid var(--border)}
+.pekan-hari h3{font-weight:600}
+.trivia-shell nav{display:flex;justify-content:center;gap:24px;padding:10px;border-block:1px solid var(--border)}
+.trivia-shell footer{font-size:.85rem;text-align:center;padding-top:14px}
+.trivia-shell textarea{border-color:#788596}
+.trivia-shell .trivia-form-aksi{flex-wrap:wrap}
+.kelas{display:grid;gap:16px;scroll-margin-top:14px}
+.kelas h2{font-size:1.5rem;margin-top:16px}
+.kelas h4,.kelas .kelas-soal label{font-size:1rem;font-weight:600;color:#242b35}
+.kelas h4{color:#9c2029}
+.kelas .trivia-isi,.bank-soal p{max-width:65ch}
+:is(.trivia-shell,body:has(.ruang-lms)) :is(button,a,input,textarea,summary,select):focus-visible{outline:3px solid #a3202b;outline-offset:2px}
+.lms .bank-baris:focus-visible,.trivia-shell summary:focus-visible{outline-offset:-4px}
+:is(.trivia-shell,.lms) :is(button,a,summary,select){cursor:pointer;transition:color 120ms,background-color 120ms,box-shadow 120ms}
+:is(.trivia-shell,.lms) :disabled{cursor:not-allowed}
+@media(max-width:1050px){
+  .pekan-hari{grid-template-columns:minmax(0,1fr) 10rem}
+  .pekan-hari h3{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .pekan-hari{grid-template-columns:minmax(0,1fr);gap:12px;padding:18px}
+  .bank-baris{gap:8px;padding:16px 12px}
+  .bank-alat label,.bank-alat label:first-child{width:100%}
+  .lms .trivia-lama-isi{padding:16px}
+  .lms :is(input,select){font-size:1rem}
+  .kelas .trivia-kartu{padding:18px}
+  .trivia-shell nav{margin-inline:-12px}
+}
+@media(prefers-reduced-motion:reduce){
+  :is(.trivia-shell,body:has(.ruang-lms)) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+.ruang-lms .topbar-left b{color:#526070}
+body:has(.ruang-lms) [data-sonner-toast][data-type=success] [data-title]{color:#145d36}
+body:has(.ruang-lms) [data-sonner-toast][data-type=error] [data-title]{color:#941a24}
+body:has(.ruang-lms) .komunitas-pilih select,.lms .secondary,.trivia-shell .secondary{border-color:#788596}
+:is(.trivia-shell,.lms) button:disabled{background:#e8edf2;color:#495769;opacity:1;box-shadow:none}
+.trivia-shell .trivia-kartu .trivia-pesan:not(.salah){color:#196641}
+.trivia-shell .kelas .trivia-form label{color:#242b35}
+.trivia-shell .kelas :is(a,button):hover,.lms a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+  body:has(.ruang-lms) [data-slot=sheet-content]{animation-duration:200ms}
+}
+
+.lms,.trivia-hitung{font-variant-numeric:tabular-nums}
+body:has(.ruang-lms) :is(strong,.account>span,.jadwal-grup>h3,.jadwal-baris .judul),
+body:has(.ruang-lms) .navigation [data-slot=sidebar-menu-button][data-active=true],
+.trivia-shell :is(strong,.trivia-jenis,.trivia-ayat-rujukan,.trivia-form label){font-weight:600}
+.trivia-shell .trivia-renungkan{font-weight:400}
+body:has(.ruang-lms) [data-sonner-toast] [data-title]{font-weight:600}

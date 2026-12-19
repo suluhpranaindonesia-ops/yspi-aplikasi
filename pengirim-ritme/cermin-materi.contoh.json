@@ -1,0 +1,18 @@
+{
+  "url": "",
+  "kolom": {
+    "kode": "kode",
+    "kelompok": "kelompok",
+    "bab": "bab",
+    "judul": "judul",
+    "ringkas": "ringkas",
+    "isi": "isi",
+    "tautan_berkas": "tautan_berkas",
+    "status": "status",
+    "pertanyaan_1": "pertanyaan_1",
+    "pertanyaan_2": "pertanyaan_2",
+    "pertanyaan_3": "pertanyaan_3",
+    "pertanyaan_4": "pertanyaan_4",
+    "pertanyaan_5": "pertanyaan_5"
+  }
+}

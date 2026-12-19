@@ -112,15 +112,79 @@ export async function supabaseApi(req:Request){try{
   fail(error);
   return json({bawaan:false,komunitas:data||[]});
  }
- // Jadwal trivia (migrasi 011). Pengurus membaca; admin menyetujui (ditahan→terjadwal) atau
- // menahan (terjadwal→ditahan). Menambah/menyunting kartu & jadwal lewat skrip/SQL di tahap ini.
+ // Halaman pengurus. Ambil per halaman agar batas PostgREST tidak memotong riwayat.
+ async function semua<T>(ambil:(dari:number,sampai:number)=>PromiseLike<{data:T[]|null,error:unknown}>){
+  const hasil:T[]=[];
+  for(;;){
+   const {data,error}=await ambil(hasil.length,hasil.length+499);
+   fail(error);
+   hasil.push(...(data||[]));
+   if(!data||data.length<500)return hasil;
+  }
+ }
+ if(section==='materi'&&req.method==='GET'){
+  if(id){
+   const mid=z.string().uuid().parse(id);
+   const [detail,jawaban]=await Promise.all([
+    db.from('materi').select('isi,tautan_berkas,tugas(id,urutan,pertanyaan,aktif)').eq('id',mid).maybeSingle(),
+    semua((a,b)=>db.from('jawaban_tugas').select('tugas_id,jawaban,diubah,orang(nama_tampil),tugas!inner(materi_id)')
+     .eq('tugas.materi_id',mid).order('diubah',{ascending:false}).order('id').range(a,b))
+   ]);
+   fail(detail.error);
+   return detail.data?json({...detail.data,jawaban}):json({error:'Materi tidak ditemukan.'},404);
+  }
+  const materi=await semua((a,b)=>db.from('materi')
+   .select('id,kode,kelompok,bab,judul,status,tugas(aktif,jawaban_tugas(count))')
+   .order('kelompok').order('bab').order('kode').range(a,b));
+  return json({materi:materi.map(({tugas,...m})=>({...m,pertanyaan:tugas.filter(t=>t.aktif).length,
+   jawaban:tugas.reduce((n,t)=>n+(t.jawaban_tugas[0]?.count||0),0)}))});
+ }
+ if(section==='perancang'){
+  if(req.method==='GET'){
+   const [komunitas,materi,jadwal,setelan]=await Promise.all([
+    db.from('komunitas').select('id,kode,nama,kelompok').eq('aktif',true).order('urutan'),
+    semua((a,b)=>db.from('materi').select('id,kode,kelompok,bab,judul,status').order('bab').order('kode').range(a,b)),
+    semua((a,b)=>db.from('jadwal_kirim').select('materi_id,komunitas_id,waktu,status').not('materi_id','is',null).order('id').range(a,b)),
+    db.rpc('materi_setelan')
+   ]);
+   fail(komunitas.error);fail(setelan.error);
+   return json({komunitas:komunitas.data,materi,jadwal,jam:setelan.data.jam});
+  }
+  if(req.method==='POST'){
+   if(member.role!=='admin')return json({error:'Hanya admin yang dapat menyusun jadwal.'},403);
+   const p=z.object({komunitas_id:z.string().uuid(),senin:z.string().date(),
+    slot:z.array(z.object({hari:z.union([z.literal(0),z.literal(2),z.literal(4)]),materi_id:z.string().uuid(),
+     jam:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)}).strict()).min(1).max(3)}).strict().parse(await body(req));
+   const awal=new Date(p.senin+'T00:00:00Z');
+   const ids=p.slot.map(x=>x.materi_id);
+   if(awal.getUTCDay()!==1||new Set(ids).size!==ids.length||new Set(p.slot.map(x=>x.hari)).size!==ids.length)
+    return json({error:'Periksa awal pekan dan pilih materi berbeda untuk tiap hari.'},400);
+   const rows=p.slot.map(({hari,jam,materi_id})=>({
+    komunitas_id:p.komunitas_id,materi_id,status:'ditahan',
+    waktu:new Date(+awal+hari*86400000).toISOString().slice(0,10)+'T'+jam+':00+07:00'
+   }));
+   if(rows.some(x=>Date.parse(x.waktu)<=Date.now()))return json({error:'Pilih waktu yang belum lewat (WIB).'},400);
+   const [kom,bank]=await Promise.all([
+    db.from('komunitas').select('kelompok').eq('id',p.komunitas_id).eq('aktif',true).maybeSingle(),
+    db.from('materi').select('kelompok').in('id',ids).eq('status','terbit')
+   ]);
+   fail(kom.error);fail(bank.error);
+   if(!kom.data||bank.data?.length!==ids.length||bank.data.some(m=>m.kelompok!==kom.data?.kelompok))
+    return json({error:'Pilih materi terbit sesuai kelompok komunitas.'},400);
+   const {error}=await db.from('jadwal_kirim').insert(rows);
+   if(error?.code==='23505')return json({error:'Materi atau hari sudah dijadwalkan. Muat ulang pekan ini.'},409);
+   fail(error);
+   return json({ok:true,jumlah:rows.length},201);
+  }
+ }
+ // Satu panel dan transisi persetujuan untuk kedua jenis kiriman.
  if(section==='jadwal'){
   if(req.method==='GET'){
    const kini=Date.now(),dari=new Date(kini-24*3600*1000),sampai=new Date(kini+14*24*3600*1000);
    const {data,error}=await db.from('jadwal_kirim')
-     .select('id,kartu_id,waktu,status,dicoba,terkirim_pada,galat,kartu:trivia_kartu(judul,status),komunitas:komunitas(nama,kode)')
+     .select('id,kartu_id,materi_id,waktu,status,dicoba,terkirim_pada,galat,materi:materi(judul,status,bab),kartu:trivia_kartu(judul,status),komunitas:komunitas(nama,kode)')
      .gte('waktu',dari.toISOString()).lte('waktu',sampai.toISOString()).order('waktu',{ascending:true}).limit(500);
-   if(error?.code==='PGRST205'||error?.code==='42P01')return json({error:'Jadwal trivia belum diaktifkan di database (migrasi 011).'},503);
+   if(error?.code==='PGRST205'||error?.code==='42P01')return json({error:'Periksa migrasi jadwal kirim sampai 012.'},503);
    fail(error);
    return json({jadwal:data||[],role:member.role});
   }
