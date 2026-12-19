@@ -90,6 +90,10 @@ await (async () => {
     create role anon nologin;
     create role authenticated nologin;
     create role service_role nologin bypassrls;
+    -- Tiru default privileges Supabase: fungsi baru di public langsung dapat EXECUTE untuk
+    -- anon/authenticated/service_role (bukan lewat PUBLIC). Tanpa ini uji meloloskan
+    -- trivia_klaim_kirim yang bisa dipanggil anon (temuan migrasi produksi 19 Des).
+    alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
     create table public.yspi_members (
       user_id uuid primary key,
       role text not null check (role in ('admin','pengurus')),
@@ -304,6 +308,16 @@ await (async () => {
     await db.exec('RESET ROLE');
     const r = await db.query(`select proname, array_to_string(proconfig, ',') as cfg from pg_proc where proname in ('trivia_tautan_lihat','trivia_tautan_jawab','trivia_klaim_kirim')`);
     cek('search_path fungsi trivia dimulai pg_catalog', r.rows.length === 3 && r.rows.every((x) => /search_path=pg_catalog, ?extensions, ?public/.test(x.cfg)));
+  }
+
+  // Perbaikan Claude: hanya service_role yang boleh memanggil trivia_klaim_kirim.
+  {
+    await db.exec('RESET ROLE');
+    const r = await db.query(`select has_function_privilege('anon', 'public.trivia_klaim_kirim(uuid)', 'EXECUTE') as a, has_function_privilege('authenticated', 'public.trivia_klaim_kirim(uuid)', 'EXECUTE') as u, has_function_privilege('service_role', 'public.trivia_klaim_kirim(uuid)', 'EXECUTE') as s`);
+    const x = r.rows[0];
+    cek('trivia_klaim_kirim: anon & authenticated ditolak, service_role boleh', x.a === false && x.u === false && x.s === true);
+    const a = await panggil('anon', `select public.trivia_klaim_kirim('${K1}') as hasil`);
+    cek('trivia_klaim_kirim dipanggil anon: ditolak', a.ditolak);
   }
 
   console.log(`\n${gagal === 0 ? 'PASS' : 'FAIL'} — ${lulus} pemeriksaan trivia lolos, ${gagal} gagal.`);

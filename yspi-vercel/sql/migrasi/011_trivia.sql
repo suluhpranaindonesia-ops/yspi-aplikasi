@@ -274,7 +274,10 @@ set search_path = pg_catalog, extensions, public as $$
     returning id
   ) select exists(select 1 from u);
 $$;
-revoke all on function public.trivia_klaim_kirim(uuid) from public;
+-- Supabase memberi EXECUTE langsung ke anon & authenticated untuk fungsi baru di public
+-- (default privileges), jadi mencabut dari public saja TIDAK cukup (ditemukan Claude saat
+-- migrasi produksi 19 Des 2026; produksi sudah dicabut dengan perintah yang sama).
+revoke all on function public.trivia_klaim_kirim(uuid) from public, anon, authenticated;
 grant execute on function public.trivia_klaim_kirim(uuid) to service_role;
 
 commit;
