@@ -160,8 +160,11 @@ export function buatKlienRest(dasar, kunci) {
       const r = await periksa(await fetch(`${dasar}/rest/v1/orang`, {
         method: 'POST', headers: { ...H, Prefer: 'return=representation' }, body: JSON.stringify({ nama_tampil: nama }),
       }));
+      // PostgREST dengan return=representation selalu mengembalikan ARRAY baris.
       const data = await r.json();
-      return data.id;
+      const baris = Array.isArray(data) ? data[0] : data;
+      if (!baris?.id) throw new Error('Supabase tidak mengembalikan id orang baru.');
+      return baris.id;
     },
     async buatAlias(jid, orangId) {
       await periksa(await fetch(`${dasar}/rest/v1/alias_wa`, {

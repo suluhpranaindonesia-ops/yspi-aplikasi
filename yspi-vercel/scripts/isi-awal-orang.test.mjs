@@ -100,5 +100,13 @@ cek('validasiTulis: tulis dengan secret diterima', (() => { validasiTulis({ tuli
   cek('kunci JWT lama: apikey + Bearer', header[1].Authorization === 'Bearer eyJtiruan');
 }
 
+{
+  // PostgREST return=representation mengembalikan array; id harus diambil dari baris pertama.
+  const asli = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify([{ id: 'uuid-tiruan', nama_tampil: '' }]), { status: 201 });
+  let id; try { id = await buatKlienRest('http://tiruan.invalid', 'sb_secret_tiruan').buatOrang(''); } finally { globalThis.fetch = asli; }
+  cek('buatOrang: id diambil dari array PostgREST', id === 'uuid-tiruan');
+}
+
 console.log(`\n${gagal === 0 ? 'PASS' : 'FAIL'} — ${lulus} pemeriksaan isi-awal-orang lolos, ${gagal} gagal.`);
 if (gagal > 0) process.exit(1);
