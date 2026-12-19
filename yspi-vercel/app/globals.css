@@ -57,3 +57,48 @@
 .komunitas-pilih [data-slot=native-select-wrapper]{width:100%}
 .komunitas-pilih [data-slot=native-select]{width:100%;background:#fff;color:#242b35;border-color:#dce1e7}
 .komunitas-aktif{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:.85rem;color:#5b6573}.komunitas-aktif b{color:#202f3b;font-weight:650}.komunitas-aktif button{border:0;background:none;padding:0;color:#9c2b34;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Halaman tautan pribadi /t/[token] (Tahap 3): kartu renungan tanpa login. */
+.trivia-shell{min-height:100vh;max-width:720px;margin:0 auto;padding:26px 20px 64px;display:grid;gap:18px;align-content:start}
+.trivia-kepala{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.trivia-logo{width:210px;max-height:64px;object-fit:contain}
+.trivia-panel{padding:30px}
+.trivia-kartu{padding:30px;display:grid;gap:16px}
+.trivia-jenis{justify-self:start;background:#fce9eb;color:#a3202b;font-size:.72rem;font-weight:650;border-radius:999px;padding:4px 11px;text-transform:uppercase;letter-spacing:.04em}
+.trivia-kartu h1{font-size:1.7rem;line-height:1.25;letter-spacing:-.02em;font-weight:700}
+.trivia-ayat{display:grid;gap:6px;padding:14px 16px;background:#fbfcfd;border-radius:8px;font-size:.95rem}
+.trivia-ayat-rujukan{font-weight:650;color:#a3202b;font-size:.85rem}
+.trivia-ayat-teks{color:#3f4a57;font-style:italic}
+.trivia-isi{color:#3f4a57;line-height:1.7;white-space:pre-wrap}
+.trivia-renungkan{color:#242b35;font-weight:500;line-height:1.6}
+.trivia-renungkan strong{color:#a3202b;font-weight:650}
+.trivia-sudah{display:flex;gap:8px;align-items:center;padding:13px 15px;background:#edf8f1;color:#267953;border-radius:8px;font-weight:600;font-size:.9rem}
+.trivia-form{display:grid;gap:8px;margin-top:4px}
+.trivia-form label{font-size:.85rem;font-weight:650;color:#596574}
+.trivia-form textarea{width:100%;border:1px solid #dfe3e8;border-radius:8px;padding:12px 14px;font:inherit;resize:vertical;background:#fff}
+.trivia-form textarea:focus-visible{outline:3px solid #e4a0a5;outline-offset:1px;border-color:#b8222c}
+.trivia-hitung{font-size:.78rem;color:#8a94a0;text-align:right}
+.trivia-form-aksi{display:flex;justify-content:flex-end;gap:10px}
+.trivia-pesan{font-size:.875rem;color:#267953}
+.trivia-pesan.salah{color:#b8222c}
+.trivia-lama{display:grid;gap:12px}
+.trivia-lama h2{font-size:.8rem;color:#6b7785;text-transform:uppercase;letter-spacing:.08em}
+.trivia-daftar{display:grid;gap:10px}
+.trivia-lama-item{padding:0}
+.trivia-lama-item summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;cursor:pointer;font-weight:600;font-size:.95rem;list-style:none}
+.trivia-lama-item summary::-webkit-details-marker{display:none}
+.trivia-lama-item summary:focus-visible{outline:3px solid #e4a0a5;outline-offset:2px}
+.trivia-lama-isi{padding:14px 18px 18px;display:grid;gap:10px;border-top:1px solid #edf0f4}
+.trivia-lama-isi .trivia-isi{font-size:.9rem}
+.trivia-lama-isi .trivia-ayat{background:#fbfcfd}
+@media(max-width:600px){.trivia-shell{padding:18px 12px 40px}.trivia-kartu{padding:22px}.trivia-kartu h1{font-size:1.4rem}.trivia-panel{padding:24px 18px}}
+
+/* Panel jadwal trivia pengurus (Tahap 3). */
+.jadwal-space{display:grid;gap:22px}
+.jadwal-grup{display:grid;gap:10px}
+.jadwal-grup>h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#6b7785;font-weight:650}
+.jadwal-baris{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:white}
+.jadwal-baris .judul{font-weight:650;font-size:.95rem;color:#242b35}
+.jadwal-baris .meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.8rem;color:#6e7986}
+.jadwal-baris-aksi{display:flex;gap:8px;align-items:center;flex-shrink:0}
+@media(max-width:700px){.jadwal-baris{flex-direction:column;align-items:stretch}.jadwal-baris-aksi{justify-content:flex-end}}

@@ -112,6 +112,29 @@ export async function supabaseApi(req:Request){try{
   fail(error);
   return json({bawaan:false,komunitas:data||[]});
  }
+ // Jadwal trivia (migrasi 011). Pengurus membaca; admin menyetujui (ditahan→terjadwal) atau
+ // menahan (terjadwal→ditahan). Menambah/menyunting kartu & jadwal lewat skrip/SQL di tahap ini.
+ if(section==='jadwal'){
+  if(req.method==='GET'){
+   const kini=Date.now(),dari=new Date(kini-24*3600*1000),sampai=new Date(kini+14*24*3600*1000);
+   const {data,error}=await db.from('jadwal_kirim')
+     .select('id,kartu_id,waktu,status,dicoba,terkirim_pada,galat,kartu:trivia_kartu(judul,status),komunitas:komunitas(nama,kode)')
+     .gte('waktu',dari.toISOString()).lte('waktu',sampai.toISOString()).order('waktu',{ascending:true}).limit(500);
+   if(error?.code==='PGRST205'||error?.code==='42P01')return json({error:'Jadwal trivia belum diaktifkan di database (migrasi 011).'},503);
+   fail(error);
+   return json({jadwal:data||[],role:member.role});
+  }
+  if(req.method==='PATCH'){
+   if(member.role!=='admin')return json({error:'Hanya admin yang dapat menyetujui atau menahan jadwal.'},403);
+   const p=z.object({id:z.string().uuid(),status:z.enum(['terjadwal','ditahan'])}).parse(await body(req));
+   // Perpindahan sah: 'terjadwal' = setujui dari 'ditahan'; 'ditahan' = tahan dari 'terjadwal'.
+   const dari=p.status==='terjadwal'?'ditahan':'terjadwal';
+   const {data,error}=await db.from('jadwal_kirim').update({status:p.status}).eq('id',p.id).eq('status',dari).select('id');
+   fail(error);
+   return data?.length?json({ok:true,status:p.status}):json({error:'Jadwal tidak ditemukan atau sudah berubah status.'},409);
+  }
+  return json({error:'Rute tidak ditemukan.'},404);
+ }
  // Old bridge-token endpoints are intentionally unavailable in Supabase mode.
  return json({error:'Rute tidak ditemukan.'},404);
  }catch(e){if(e instanceof z.ZodError||e instanceof SyntaxError||(e as Error).message==='INVALID')return json({error:'Format data tidak valid.'},400);console.error('YSPI Supabase request failed');return json({error:'Penyimpanan belum tersedia. Silakan coba lagi.'},503)}

@@ -24,6 +24,24 @@ for(const t of ['orang','alias_wa','komunitas','keanggotaan','tautan_pribadi']){
  if(r.status===404){console.log('BELUM ADA — migrasi 010 belum dijalankan:',t);continue;}
  assert.ok([401,403].includes(r.status),t);console.log('PASS anonymous Supabase denied',t);
 }
+// Tabel baru migrasi 011 (trivia): anonim harus ditolak. 404 = migrasi 011 belum dijalankan.
+for(const t of ['trivia_kartu','jadwal_kirim']){
+ const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=0',{headers:{apikey:cfg.key},signal:AbortSignal.timeout(15000)});
+ if(r.status===404){console.log('BELUM ADA — migrasi 011 belum dijalankan:',t);continue;}
+ assert.ok([401,403].includes(r.status),t);console.log('PASS anonymous Supabase denied',t);
+}
+// Fungsi tautan pribadi: token acak harus mengembalikan "tidak berlaku" (tanpa membocorkan apa pun).
+{
+ const token=crypto.randomUUID()+crypto.randomUUID();
+ const r=await fetch(cfg.url+'/rest/v1/rpc/trivia_tautan_lihat',{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify({p_token:token}),signal:AbortSignal.timeout(15000)});
+ if(r.status===404||r.status===428){console.log('BELUM ADA — fungsi trivia_tautan_lihat belum ada (migrasi 011 belum dijalankan)');}
+ else{
+  assert.equal(r.status,200,'trivia_tautan_lihat harus bisa dipanggil anon');
+  const d=await r.json();
+  assert.equal(d.status,'tidak berlaku');
+  console.log('PASS anonymous trivia_tautan_lihat token acak -> "tidak berlaku"');
+ }
+}
 console.log('PASS invalid-token, cross-origin and old-bridge protection. No accounts or data changed.');
 
 // Kasus paling berbahaya: pengguna yang SUDAH login tetapi BUKAN member. Karena klien memakai
@@ -48,6 +66,15 @@ if(!jwt){
  for(const t of ['orang','alias_wa','komunitas','keanggotaan','tautan_pribadi']){
   const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=1',{headers:h,signal:AbortSignal.timeout(15000)});
   if(r.status===404){console.log('BELUM ADA — migrasi 010 belum dijalankan:',t);continue;}
+  let aman=[401,403].includes(r.status);
+  if(r.status===200){const b=await r.json().catch(()=>null);aman=Array.isArray(b)&&b.length===0;}
+  assert.ok(aman,`BOCOR: non-member bisa membaca ${t} (status ${r.status}). RLS harus membatasi ke member aktif.`);
+  console.log('PASS non-member denied',t);
+ }
+ // Tabel migrasi 011 (trivia): non-member juga harus ditolak; 404 = migrasi 011 belum dijalankan.
+ for(const t of ['trivia_kartu','jadwal_kirim']){
+  const r=await fetch(cfg.url+'/rest/v1/'+t+'?select=*&limit=1',{headers:h,signal:AbortSignal.timeout(15000)});
+  if(r.status===404){console.log('BELUM ADA — migrasi 011 belum dijalankan:',t);continue;}
   let aman=[401,403].includes(r.status);
   if(r.status===200){const b=await r.json().catch(()=>null);aman=Array.isArray(b)&&b.length===0;}
   assert.ok(aman,`BOCOR: non-member bisa membaca ${t} (status ${r.status}). RLS harus membatasi ke member aktif.`);

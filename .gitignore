@@ -18,6 +18,9 @@ audit-manajemen/keluaran/
 !/llm-router/
 # mcp-desktop: pemasang server MCP ke Claude Desktop (menunggu Desktop ditutup)
 !/mcp-desktop/
+# pengirim-ritme: pengirim terjadwal trivia (Tahap 3). ID grup (izin-grup.json), log & data/ tetap lokal.
+!/pengirim-ritme/
+pengirim-ritme/izin-grup.json
 # kewajiban: hanya kode. Isi pesan, nominal, nama penerima, alamat rahasia
 # kalender, dan ID grup tetap lokal.
 kewajiban/hasil/
